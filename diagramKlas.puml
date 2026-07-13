@@ -1,0 +1,93 @@
+@startuml
+
+package "com.serwer" {
+    class WarcabySerwer {
+        + main(args: String[])
+    }
+
+    class BroadcastSystem {
+        - klienci: Map<Character, KlientHandler>
+        + addKlient(handler: KlientHandler)
+        + sendToAll(message: String)
+        + sendToOne(kolor: char, message: String)
+        + sendToOther(kolor: char, message: String)
+        + receiveMessage(kolor: char, input: String)
+    }
+
+    class KlientHandler {
+        - kolor: char
+        - out: PrintWriter
+        - in: BufferedReader
+        + run()
+        + sendMessageToKlient(message: String)
+    } 
+    class WarcabyKlient {
+        + connectToServer()
+        + sendCommand(command: String)
+    }
+}
+
+package "com.kontrolagry" {
+    class GameControler {
+        - tura: int
+        - wielkosc: int
+        + startGame(wiersze: int, kolumny: int)
+        + wykonajRuch(kolor: char, x: int, y: int): boolean
+        + czyjaTura(): char
+        + getBoard(): String
+    }
+
+    class Board {
+        - plansza: Pionek[][]
+        + initPlansza(wiersze: int, kolumny: int)
+        + setPole(kolor: char, x: int, y: int)
+        + sprawdzOddechy(kolor: char)
+        - obliczOddechy(x: int, y: int)
+    }
+
+    class Pionek {
+        - kolor: char
+        - ileOddechow: int
+        - x: int
+        - y: int
+        + czyZywy(): boolean
+    }
+}
+
+package "com.komendy" {
+    class KomendaManager {
+        - listaKomend: Map<String, Komenda>
+        + processKomenda(kolor: char, input: String)
+    }
+
+    interface Komenda {
+        + wykonaj(args: String[], gc: GameControler, bs: BroadcastSystem)
+        + getName(): String
+    }
+
+    class StartKomenda implements Komenda
+    class RuchKomenda implements Komenda
+    class CzatKomenda implements Komenda
+    class TestKomenda implements Komenda
+}
+
+' Relacje
+WarcabySerwer ..> KlientHandler : tworzy
+WarcabySerwer ..> BroadcastSystem : tworzy
+
+BroadcastSystem "1" o-- "*" KlientHandler : przechowuje
+BroadcastSystem "1" *-- "1" KomendaManager
+BroadcastSystem "1" *-- "1" GameControler
+
+KlientHandler --> BroadcastSystem : używa
+
+KomendaManager o-- Komenda : zawiera mapę
+KomendaManager --> GameControler : modyfikuje stan
+KomendaManager --> BroadcastSystem : wysyła komunikaty
+
+GameControler *-- Board : posiada
+Board *-- Pionek : zawiera
+
+WarcabyKlient ..> WarcabySerwer : łączy się (TCP)
+
+@enduml

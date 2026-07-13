@@ -1,0 +1,44 @@
+@startuml
+left to right direction
+
+actor "Gracz (Klient)" as G
+actor "Gracz Czarny (Host)" as GC
+actor "Gracz Biały" as GB
+
+' Dziedziczenie aktorów - Czarny i Biały to też Gracze
+G <|-- GC
+G <|-- GB
+
+rectangle "System Gry Warcaby/Go" {
+    
+    usecase "Połączenie z serwerem" as UC_Connect
+    usecase "Wysłanie wiadomości (CZAT)" as UC_Chat
+    usecase "Wykonanie ruchu (RUCH)" as UC_Move
+    usecase "Start Gry (START)" as UC_Start
+    usecase "Test połączenia (TEST)" as UC_Test
+    
+    ' Logika systemu (ukryta za komendami)
+    usecase "Walidacja ruchu" as UC_Validate
+    usecase "Sprawdzenie oddechów (Zbijanie)" as UC_Oddechy
+    usecase "Rozgłoszenie stanu planszy" as UC_Broadcast
+
+    ' Relacje
+    G --> UC_Connect
+    G --> UC_Chat
+    G --> UC_Test    
+    ' Ruch robi każdy, ale zawiera on logikę walidacji i oddechów
+    G --> UC_Move
+    UC_Move ..> UC_Validate : <<include>>
+    UC_Move ..> UC_Oddechy : <<include>>
+    UC_Move ..> UC_Broadcast : <<include>>
+
+    ' Tylko Czarny może wystartować grę
+    GC --> UC_Start
+    
+    note right of UC_Start
+      Wymaga obecności 2 graczy.
+      Dostępne tylko dla koloru 'C'.
+    end note
+}
+
+@enduml
